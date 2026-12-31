@@ -1,6 +1,6 @@
 import { loadDirectory, validateDirectory, editCatalogue, DAYS, normalize } from './directory.js';
 import { esc } from './ui.js';
-import { COURSES, COURSE_IDS } from './courses.js';
+import { COURSES, COURSE_IDS } from './courses.js?v=2.1.0';
 
 const KEY='rumbo-directory-draft-v1';
 const labels={professors:'Profesores',officeHours:'Horarios de consulta',teachings:'Docencia por semestre',subjects:'Asignaturas',departments:'Departamentos',periods:'Semestres',campuses:'Campus',sources:'Fuentes'};

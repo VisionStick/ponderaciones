@@ -1,10 +1,14 @@
-# Contrato académico · versión 2026-2.4
+# Contrato académico · versión 2026-2.5
 
 Fuentes: documentos suministrados por el usuario, leídos completos y contrastados visualmente. Las ecuaciones siguientes usan notas en escala 0–100 y comparaciones exactas. No se aplica un redondeo general a cada evaluación.
 
-**Correcciones solicitadas por el responsable del proyecto el 26 de octubre de 2026:** se usa 54,5 como mínimo de aprobación final y 49,5 como mínimo de presentación al Global de Física. La restricción adicional de dos certámenes bajo 50 solicitada entonces fue retirada expresamente el 14 de noviembre de 2026: varios certámenes bajos no bloquean el Global si se cumplen los demás requisitos. Estas correcciones provienen del usuario: no se atribuyen a los PDF originales, que indican 55/50 y no incluyen ese bloqueo de dos certámenes. Los mínimos particulares permanecen separados: NL de Física ≥55, cada certamen de Física ≥50 para aprobación directa, Global de Física ≥50, y promedio de certámenes de Programación ≥55.
+**Correcciones solicitadas por el responsable del proyecto el 26 de octubre de 2026:** se usa 54,5 como mínimo de aprobación final y 49,5 como mínimo de presentación al Global de Física. La restricción adicional de dos certámenes bajo 50 solicitada entonces fue retirada expresamente el 14 de noviembre de 2026: varios certámenes bajos no bloquean el Global si se cumplen los demás requisitos. Estas correcciones provienen del usuario: no se atribuyen a los PDF originales, que indican 55/50 y no incluyen ese bloqueo de dos certámenes. Los mínimos particulares permanecen separados: NL de Física ≥55, cada certamen de Física regular ≥50 para aprobación directa, Global de Física ≥50, y promedio de certámenes de Programación ≥55.
 
 El 27 de octubre de 2026 el usuario reemplazó expresamente el documento anterior de MAT071 por cuatro capturas. El programa de 2018 deja de ser fuente de cálculo; se mantienen los umbrales solicitados previamente.
+
+## FIS11125-PAE · Física General Mecánica 2026–2027
+
+Se incorpora el 30/12/2026 como calculadora independiente con los cortes de 54,5 y 49,5 confirmados por el responsable del proyecto. No hay tareas ni mínimo individual por certamen. El laboratorio exige 55. Solo corresponde la combinación 60/40 cuando el PS habilita el Global sin alcanzar la aprobación directa. La ausencia justificada requiere sustituir primero el certamen. Se documentan [fuentes, fórmulas, asistencia, calendario y casos límite del PAE](fis11125-pae.md) por separado.
 
 ## MAT070 · Introducción al Cálculo
 
@@ -33,7 +37,7 @@ Fuente: Reglas de la asignatura (1).pdf, pp.4–12. La segunda copia adjunta es 
 - Un cero por sanción no se reemplaza. Como no se detalla inequívocamente qué otro certamen sustituir, ese caso suspende la proyección automática del Global y solicita confirmación docente. El sistema no inventa un reemplazo alternativo.
 - G mínimo ordinario = max(0,218/ω−suma de los otros dos certámenes−NQ), con los demás datos completos.
 
-## FIS11125 + FIS111L · Física
+## FIS11125 + FIS111L · Física regular
 
 Fuentes: Reglas FIS111 2s2026 (1).pdf, pp.2–3; Reglas_FIS111L_08-07-26.pdf, pp.1–2.
 
@@ -105,7 +109,7 @@ El modo predeterminado solicita el factor oficial L. Para usar el desglose, el e
 
 Cada fila fija una nota entre20/40/60/80/100 y busca el menor valor suficiente de otra evaluación pendiente, o del Global. Si faltan más notas, se presenta una hipótesis editable para cada una (inicialmente60) y se enumeran las evaluaciones afectadas. Ese60 no es una regla ni una predicción. Se verifican todas las restricciones, no solo el promedio.
 
-Desde la corrección del 15/11/2026, cada fila de la vía de recuperación comprueba primero la aprobación **sin rendirla**, en los cinco ramos. Si ya aprueba, muestra “No necesitas Global” (o recuperativo), su nota final sin recuperación y no añade una nota G, ni siquiera0. Solo cuando no aprueba por sí sola se calcula un mínimo usando la sustitución o fórmula del ramo. Esto no modifica el carácter voluntario del Global: si el estudiante decide ingresar una nota, se sigue aplicando su reemplazo incluso cuando empeora el resultado. Una ausencia justificada de Física que necesita sustitución no se presenta como aprobación sin Global.
+Desde la corrección del 15/11/2026, cada fila de la vía de recuperación comprueba primero la aprobación **sin rendirla**, en los seis ramos. Si ya aprueba, muestra “No necesitas Global” (o recuperativo), su nota final sin recuperación y no añade una nota G, ni siquiera0. Solo cuando no aprueba por sí sola se calcula un mínimo usando la sustitución o fórmula del ramo. Esto no modifica el carácter voluntario del Global: si el estudiante decide ingresar una nota, se sigue aplicando su reemplazo incluso cuando empeora el resultado. Una ausencia justificada de Física que necesita sustitución no se presenta como aprobación sin Global.
 
 “Probar” aplica exactamente el contexto calculado. Desde notas reales, no reactiva hipótesis ni ajustes antiguos que estaban inactivos. Dentro de una simulación, conserva las hipótesis activas usadas en el cálculo. Los decimales de las hipótesis adicionales se conservan hasta la precisión admitida; solo el mínimo recomendado se eleva a centésimas. “Deshacer” recupera la simulación y su configuración anterior, sin borrar notas reales introducidas después. Las notas reales nunca cambian al probar una fila. Si ya hay una nota de recuperación en el escenario, no se presenta como un examen pendiente ni se borra para proponer aprobación sin rendirlo.
 

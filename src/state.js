@@ -1,4 +1,5 @@
-import { COURSES, COURSE_IDS, RULE_VERSION, modelFor } from './courses.js';
+import { COURSES, COURSE_IDS, RULE_VERSION, modelFor } from './courses.js?v=2.1.0';
+import { PAE_ID } from './pae.js?v=2.1.0';
 import { parseGrade, parseFactor, parseLabFactor } from './rational.js';
 export const STORAGE_KEY = 'rumbo-grades-v1';
 export function blankCourse(id) { return { config: { ...COURSES[id].defaults }, grades: {}, scenario: false, scenarioConfig: null }; }
@@ -16,7 +17,7 @@ function readConfig(input, base) {
   return result;
 }
 export function validateState(data, { allowInvalidDrafts = false } = {}) {
-  if (!data || data.schemaVersion !== 1 || ![RULE_VERSION, '2026-2.1', '2026-2.2', '2026-2.3'].includes(data.ruleVersion) || !data.courses || typeof data.courses !== 'object') throw new Error('Este respaldo no corresponde a la versión actual de Rumbo. Tus datos actuales siguen intactos.');
+  if (!data || data.schemaVersion !== 1 || ![RULE_VERSION, '2026-2.1', '2026-2.2', '2026-2.3', '2026-2.4'].includes(data.ruleVersion) || !data.courses || typeof data.courses !== 'object') throw new Error('Este respaldo no corresponde a la versión actual de Rumbo. Tus datos actuales siguen intactos.');
   const state = blankState();
   if (COURSE_IDS.includes(data.activeCourse)) state.activeCourse = data.activeCourse;
   for (const id of COURSE_IDS) {
@@ -31,8 +32,13 @@ export function validateState(data, { allowInvalidDrafts = false } = {}) {
     }
     const allowed = new Set([...modelFor(id, c.config).flatMap(g => g.fields.map(f => f.id)), 'g']);
     // Preserve inactive alternatives across switching counts/modes, while strictly whitelisting keys.
-    for (const prefix of ['c', 'q', 'l', 't', 'ef', 'eca', 'is', 'inci', 'in', 'ci']) for (let n = 1; n <= 30; n++) allowed.add(prefix + n);
-    for (const key of ['pq', 'nl', 'pt', 'eta', 'labFactor', 'attendance', 'aClass', 'aHelp', 'aLab', 'efMean', 'ecaMean', 'isMean', 'inciMean']) allowed.add(key);
+    if (id === PAE_ID) {
+      for (const field of modelFor(id, {labMode:'details'}).flatMap(g => g.fields)) allowed.add(field.id);
+      allowed.add('nl');
+    } else {
+      for (const prefix of ['c', 'q', 'l', 't', 'ef', 'eca', 'is', 'inci', 'in', 'ci']) for (let n = 1; n <= 30; n++) allowed.add(prefix + n);
+      for (const key of ['pq', 'nl', 'pt', 'eta', 'labFactor', 'attendance', 'aClass', 'aHelp', 'aLab', 'efMean', 'ecaMean', 'isMean', 'inciMean']) allowed.add(key);
+    }
     for (const [key, cell] of Object.entries(input.grades || {})) {
       if (!allowed.has(key) || !cell || typeof cell !== 'object' || Array.isArray(cell)) throw new Error('El respaldo contiene evaluaciones desconocidas.');
       const target = { real: '', sim: '' };
@@ -48,6 +54,6 @@ export function validateState(data, { allowInvalidDrafts = false } = {}) {
   return state;
 }
 export function readState(storage) {
-  try { const raw = storage.getItem(STORAGE_KEY); const data = raw ? JSON.parse(raw) : null; return { state: data ? validateState(data, { allowInvalidDrafts: true }) : blankState(), warning: data && data.ruleVersion !== RULE_VERSION ? (data.ruleVersion === '2026-2.3' ? 'Actualizamos Física: varios certámenes bajo 50 ya no bloquean el Global. Tus notas se conservaron.' : 'Tus notas se conservaron. MAT071 usa el reglamento correcto y Física permite varios certámenes bajo 50 para rendir Global, cumpliendo los demás requisitos.') : null }; }
+  try { const raw = storage.getItem(STORAGE_KEY); const data = raw ? JSON.parse(raw) : null; return { state: data ? validateState(data, { allowInvalidDrafts: true }) : blankState(), warning: data && data.ruleVersion !== RULE_VERSION ? (data.ruleVersion === '2026-2.4' ? 'Agregamos Física PAE. Tus notas anteriores siguen guardadas por separado.' : data.ruleVersion === '2026-2.3' ? 'Actualizamos Física: varios certámenes bajo 50 ya no bloquean el Global. Tus notas se conservaron.' : 'Tus notas se conservaron. MAT071 usa el reglamento correcto y Física permite varios certámenes bajo 50 para rendir Global, cumpliendo los demás requisitos.') : null }; }
   catch { return { state: blankState(), warning: 'No pudimos abrir el guardado anterior. No lo sobrescribimos automáticamente; puedes importar un respaldo.' }; }
 }

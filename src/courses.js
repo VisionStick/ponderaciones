@@ -1,4 +1,5 @@
-export const RULE_VERSION = '2026-2.4';
+import { PAE_ID, paeCourse, paeModel } from './pae.js?v=2.1.0';
+export const RULE_VERSION = '2026-2.5';
 export const PASS_MARK = '54.5';
 export const PHYSICS_PRESENTATION = '49.5';
 export const COURSES = {
@@ -29,6 +30,7 @@ export const COURSES = {
     sources: [{ title: 'Reglas FIS11125 · 2026-2', pages: 'pp. 2–3', file: 'Reglas FIS111 2s2026 (1).pdf' }, { title: 'Reglas FIS111L · 2026', pages: 'pp. 1–2', file: 'Reglas_FIS111L_08-07-26.pdf' }],
     defaults: { labMode: 'details', labLayout: 'separate', isCount: '0', inCount: 'unknown', ciCount: 'unknown', inciCount: '0', alpha: 'unknown', justified: 'none', labRecoveries: '0' }
   },
+  [PAE_ID]: paeCourse,
   calculus1: {
     id: 'calculus1', code: 'MAT071', name: 'Cálculo en una Variable', short: 'Cálculo I', icon: 'curve', color: 'sky',
     intro: 'Tres certámenes, tres controles y tu laboratorio.', recoveryName: 'Global',
@@ -56,6 +58,7 @@ export function count(v) { const n = Number(v); return Number.isInteger(n) && n 
 export function modelFor(id, config = {}, overrideCount) {
   const c = { ...COURSES[id].defaults, ...config };
 
+  if (id === PAE_ID) return paeModel(c);
   const cs = group('certs', 'Certámenes', id === 'physics' ? '60% del promedio antes de asistencia · mínimo 50 en cada uno para aprobación directa' : id === 'programming' ? '50% del ramo · su promedio debe llegar a 55' : '75% de la base · 25% cada uno', fields('c', id === 'programming' ? 2 : 3, 'Certamen', id === 'physics' ? .6 : id === 'programming' ? .5 : .75));
   if (id === 'calculus') return [cs, group('controls', 'Controles', '25% del ramo · promedio simple', c.controlMode === 'average' ? single('pq', 'Promedio FINAL oficial de controles', .25) : fields('q', overrideCount || (c.controlCount === '6' ? 6 : 8), 'Control', .25))];
   if (id === 'calculus1') return [cs, group('controls', 'Controles', '25% de la base · promedio de los tres controles', fields('q', 3, 'Control', .25)), c.mat71LabMode === 'confirmedDetails' ? group('lab', 'Laboratorio', 'Pauta confirmada: dos controles y asistencia determinan el factor L', [...fields('l', 2, 'Control de laboratorio'), ...single('attendance', 'Asistencia final al laboratorio (%)', null, 'attendance')]) : group('factor', 'Laboratorio', 'Factor final entre 0,9 y 1,1. No es una nota sobre 100.', single('labFactor', 'Factor oficial de laboratorio L', null, 'factor'))];

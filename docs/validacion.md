@@ -1,3 +1,14 @@
+# Validación · Rumbo 2.1.0 · FIS11125-PAE
+
+El 30 de diciembre de 2026 se incorpora una sexta calculadora con notas y simulaciones independientes. La versión académica es `2026-2.5`. Ver [reglas, fuentes y comprobaciones manuales](fis11125-pae.md).
+
+- La serie completa tiene 327 pruebas, incluidas 21 del PAE y las 306 anteriores. El cálculo independiente del PAE usa aritmética entera para contrastar 21.600 combinaciones de certámenes, laboratorio, controles, asistencia, justificación y Global.
+- Se verifica cada campo como única nota pendiente en los dos formatos de laboratorio, con 29 tablas de cinco casos. Se vuelven a aplicar las filas válidas y se comprueba que una centésima menos no basta cuando se exige un Global.
+- En el navegador se comprobó PS 49,5 con NL 55. Un Global de 61,99 da 54,496 en la combinación y reprueba. Con 62 se obtiene 54,5 y se aprueba. El escenario de C3 pendiente da 62,5 para aprobación directa y 37,5 para presentación. Un 80 deja NF 58 y el Global vacío.
+- En laboratorio se probó el mínimo de 70 para el informe de la experiencia 5, el resultado de 57,5 al ingresar 80 y el cambio al modo oficial y de vuelta sin pérdida. Se probaron la asistencia parcial, la persistencia y la separación de Física regular. Con ausencia justificada se validó un reemplazo de 32,5 que alcanza PS 54,5 sin combinación.
+- Se revisaron la página de escritorio y la presentación a 390 × 844, incluidos el calendario de ambos grupos, las tarjetas de laboratorio, la selección de una nota de informe y las acciones Probar y Deshacer. El calendario largo enfocaba el botón final. Tras la corrección se verificó en escritorio que inicia en la primera fecha. El panel lateral muestra NL aunque falten certámenes.
+- Hay una diferencia entre la fecha de la última experiencia y el espacio de laboratorio en la programación general. La ficha muestra el 18 de enero de la tabla específica y remite a AULA. Las situaciones con asistencia no resuelta se señalan explícitamente.
+
 # Validación · Rumbo 2.0.1 · escenarios de recuperación
 
 Revisión del 15 de noviembre de 2026. Esta corrección cambia la interpretación y aplicación de los casos de la tabla; **no modifica los reglamentos ni sus fórmulas**. La versión académica permanece en `2026-2.4`.

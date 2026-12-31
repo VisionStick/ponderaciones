@@ -1,22 +1,29 @@
-import { analyze, evaluate } from './engine.js';
-import { COURSES } from './courses.js';
-import { q, parseGrade, min, max, minimumHundredth, mean } from './rational.js';
+import { analyze, evaluate, labValue } from './engine.js?v=2.1.0';
+import { PAE_ID, isPhysics } from './pae.js?v=2.1.0';
+import { COURSES } from './courses.js?v=2.1.0';
+import { q, parseGrade, min, max, minimumHundredth } from './rational.js';
 
 // Real grades are never changed here. Every row states its assumptions explicitly.
 export function buildCases(id, state, scenario = false, options = {}) {
   const a = analyze(id, state, scenario);
-  const route = options.route || (a.status === 'recovery' || a.justified ? 'recovery' : 'direct');
   const fields = a.pending;
+  let route = options.route || (a.status === 'recovery' || a.justified ? 'recovery' : 'direct');
+  if (id === PAE_ID) {
+    if (a.hasG) route = 'direct'; // Solve only for other grades, keeping G fixed.
+    else if (a.justified || (!options.route && fields.length === 1)) route = 'recovery';
+  }
   if (!fields.length && !a.errors.length && !a.issues.length) return { rows: [], fields, route, reason: 'Ya tienes todas las notas de este escenario. Puedes cambiar una hipótesis en ¿Y si saco…? o deshacer el último caso.' };
   if (a.errors.length || a.issues.length || !fields.length || a.status === 'impossible') return { rows: [], fields, route, reason: a.status === 'impossible' ? 'Las restricciones actuales impiden aprobar. Revisa el motivo de arriba.' : 'Completa o confirma los datos indicados para comparar casos sin inventar condiciones.' };
-  if (route === 'direct' && a.justified) return { rows: [], fields, route, reason: 'Tu ausencia justificada requiere rendir Global.' };
+  if (route === 'direct' && a.justified && !a.hasG) return { rows: [], fields, route, reason: 'Tu ausencia justificada requiere rendir Global.' };
   const first = fields.find(f => f.id === options.first) || fields[0];
   const second = route === 'recovery' ? { id: 'g', label: COURSES[id].recoveryName } : fields.find(f => f.id === options.second && f.id !== first.id) || fields.find(f => f.id !== first.id);
+  if (!second && id === PAE_ID && a.hasG) return { rows: [], fields, route,
+    reason: 'Solo queda una evaluación. La meta de arriba ya tiene en cuenta el Global ingresado cuando corresponde.' };
   if (!second) return { rows: [], fields, route, first, reason: 'Queda una sola evaluación: arriba tienes su mínimo. También puedes explorar la vía de recuperación.' };
   if (route === 'recovery' && a.hasG) return { rows: [], fields, route, first, second, reason: `Ya hay una nota de ${COURSES[id].recoveryName} en este escenario. Elige otra evaluación para calcular lo que falta conservando esa nota. Para comparar casos antes de rendirlo, su casilla debe estar vacía; nunca se elimina una nota real automáticamente.` };
   const rest = fields.filter(f => ![first.id, second.id].includes(f.id));
   const parsed = parseGrade(options.rest ?? '60');
-  if (parsed.error || (rest.length && parsed.value === null)) return { rows: [], fields, first, second, rest, route, reason: 'Escribe una hipótesis de 0 a 100 para las otras notas pendientes.' };
+  if (rest.length && (parsed.error || parsed.value === null)) return { rows: [], fields, first, second, rest, route, reason: 'Escribe una hipótesis de 0 a 100 para las otras notas pendientes.' };
   const restValue = parsed.value || q(60);
   const rows = [20, 40, 60, 80, 100].map(fixed => {
     const assumptions = Object.fromEntries(rest.map(f => [f.id, restValue]));
@@ -37,6 +44,11 @@ export function buildCases(id, state, scenario = false, options = {}) {
     const targets = a.variants.map(v => minimumHundredth(x => solve(x, v).pass));
     const valid = targets.filter(x => x !== null);
     const required = valid.length === targets.length ? max(...valid) : null;
+    if (id === PAE_ID && route === 'recovery' && required === null) {
+      const best = solve(q(100), a.variants[0]);
+      const reason = best.reason === 'lab' ? 'Laboratorio bajo 55' : best.reason === 'presentation' ? 'PS bajo 49,5' : 'No alcanza';
+      return { fixed, required, possible: false, hypotheses: null, reason };
+    }
     const outcome = required === null ? null : solve(required, a.variants[0]);
     const hypotheses = required === null ? null : Object.fromEntries(Object.entries({ ...assumptions, [second.id]: required }).map(([k,v]) => [k, Number(v).toFixed(6).replace(/\.?0+$/, '')]));
     return { fixed, required, possible: required !== null, final: outcome?.final ?? null, direct: outcome?.direct ?? false, usesRecovery: route === 'recovery' && required !== null, replaced: outcome?.replaced ?? null, hypotheses };
@@ -71,17 +83,16 @@ export function undoCaseForCourse(course, previous) {
 }
 
 export function labProgress(a) {
-  if (a.id !== 'physics') return null;
-  const groups = a.config.labMode === 'official' ? ['lab'] : a.config.labLayout === 'separate' ? ['simple', 'reports', 'labControls'] : ['simple', 'complete'];
+  if (!isPhysics(a.id)) return null;
+  const groups = a.config.labMode === 'official' ? ['lab'] : a.id === PAE_ID ? ['experiences'] : a.config.labLayout === 'separate' ? ['simple', 'reports', 'labControls'] : ['simple', 'complete'];
   const fs = a.groups.filter(g => groups.includes(g.id)).flatMap(g => g.fields);
   const pending = fs.filter(f => a.values[f.id] === null);
   if (a.modelIncomplete || !fs.length) return { confirmed: false, pending, fields: fs };
   const calc = fill => {
-    const vals = name => a.groups.find(g => g.id === name)?.fields.map(f => a.values[f.id] ?? fill) || [];
-    if (a.config.labMode === 'official') return a.values.nl ?? fill;
-    const combined = a.config.labLayout === 'separate' ? [...vals('reports'), ...vals('labControls')] : vals('complete');
-    return mean(vals('simple')).add(mean(combined)).div(2);
+    const values = Object.fromEntries(fs.map(f => [f.id, a.values[f.id] ?? fill]));
+    return labValue(a.id, a.config, a.groups, values);
   };
   const low = calc(q(0)), high = calc(q(100));
-  return { confirmed: true, low, high, final: pending.length ? null : low, pending, fields: fs, target: pending.length ? minimumHundredth(x => calc(x).gte(55)) : null, impossible: high.lt(55), secure: low.gte(55) };
+  const invalid = a.errors.some(e => fs.some(f => f.id === e.id));
+  return { confirmed: true, invalid, low, high, final: pending.length ? null : low, pending, fields: fs, target: pending.length ? minimumHundredth(x => calc(x).gte(55)) : null, impossible: high.lt(55), secure: low.gte(55) };
 }
